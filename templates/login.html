@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign In — NetScan Pro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:       #0a0d14;
+    --surface:  #111520;
+    --card:     #161c2d;
+    --border:   #1e2740;
+    --border-h: #2e3f6a;
+    --accent:   #3b82f6;
+    --accent2:  #06b6d4;
+    --green:    #10b981;
+    --red:      #f43f5e;
+    --text:     #e2e8f0;
+    --muted:    #64748b;
+    --mono:     'JetBrains Mono', monospace;
+    --sans:     'Outfit', sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* background glow */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 70% 60% at 50% 0%, rgba(59,130,246,.1) 0%, transparent 65%),
+      radial-gradient(ellipse 50% 40% at 80% 100%, rgba(6,182,212,.07) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  /* grid */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(59,130,246,.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(59,130,246,.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+  }
+
+  /* ── Card ── */
+  .login-wrap {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 420px;
+    padding: 24px;
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: .8rem;
+    color: var(--muted);
+    text-decoration: none;
+    margin-bottom: 32px;
+    transition: color .2s;
+    font-family: var(--mono);
+  }
+  .back-link:hover { color: var(--text); }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 40px 36px;
+    box-shadow: 0 24px 80px rgba(0,0,0,.5);
+  }
+
+  .card-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 32px;
+  }
+  .logo-icon {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem;
+  }
+  .logo-name {
+    font-weight: 800;
+    font-size: 1.15rem;
+    letter-spacing: -.02em;
+  }
+
+  .card-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -.03em;
+    color: #fff;
+    margin-bottom: 6px;
+  }
+  .card-sub {
+    font-size: .875rem;
+    color: var(--muted);
+    margin-bottom: 32px;
+    font-weight: 300;
+  }
+
+  /* ── Error alert ── */
+  .alert-error {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    background: rgba(244,63,94,.08);
+    border: 1px solid rgba(244,63,94,.25);
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-bottom: 24px;
+    font-size: .85rem;
+    color: #fda4af;
+    line-height: 1.5;
+    animation: shake .35s ease;
+  }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20%       { transform: translateX(-6px); }
+    40%       { transform: translateX(6px); }
+    60%       { transform: translateX(-4px); }
+    80%       { transform: translateX(4px); }
+  }
+  .alert-icon { font-size: 1rem; flex-shrink: 0; margin-top: 1px; }
+
+  /* ── Form ── */
+  .form-group {
+    margin-bottom: 18px;
+  }
+
+  label {
+    display: block;
+    font-size: .8rem;
+    font-weight: 500;
+    color: #94a3b8;
+    margin-bottom: 7px;
+    letter-spacing: .01em;
+  }
+
+  .input-wrap {
+    position: relative;
+  }
+
+  input[type="email"],
+  input[type="password"],
+  input[type="text"] {
+    width: 100%;
+    padding: 12px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: .95rem;
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(59,130,246,.12);
+  }
+  input::placeholder { color: #334155; }
+
+  .pw-toggle {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--muted);
+    font-size: .9rem;
+    line-height: 1;
+    padding: 2px;
+    transition: color .2s;
+  }
+  .pw-toggle:hover { color: var(--text); }
+
+  .form-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+    margin-top: -4px;
+  }
+  .remember {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: .8rem;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .remember input[type="checkbox"] {
+    width: 15px; height: 15px;
+    border-radius: 4px;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+  .forgot {
+    font-size: .8rem;
+    color: var(--accent);
+    text-decoration: none;
+    transition: color .2s;
+  }
+  .forgot:hover { color: #60a5fa; }
+
+  /* ── Submit ── */
+  .btn-submit {
+    width: 100%;
+    padding: 13px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-family: var(--sans);
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all .2s;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+  .btn-submit::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,.12), transparent);
+    opacity: 0;
+    transition: opacity .2s;
+  }
+  .btn-submit:hover { background: #2563eb; box-shadow: 0 6px 24px rgba(59,130,246,.35); }
+  .btn-submit:hover::before { opacity: 1; }
+  .btn-submit:active { transform: scale(.98); }
+
+  /* ── Divider ── */
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+    font-size: .75rem;
+    color: var(--muted);
+  }
+  .divider::before, .divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ── SSO buttons ── */
+  .sso-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 28px;
+  }
+  .btn-sso {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    font-family: var(--sans);
+    font-size: .8rem;
+    font-weight: 500;
+    color: var(--text);
+    cursor: pointer;
+    transition: all .2s;
+    text-decoration: none;
+  }
+  .btn-sso:hover { border-color: var(--border-h); background: var(--faint); }
+
+  /* ── Sign up nudge ── */
+  .signup-nudge {
+    text-align: center;
+    font-size: .8rem;
+    color: var(--muted);
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+  }
+  .signup-nudge a { color: var(--accent); text-decoration: none; }
+  .signup-nudge a:hover { text-decoration: underline; }
+
+  /* ── Security trust strip ── */
+  .trust-strip {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin-top: 24px;
+    font-size: .7rem;
+    color: #334155;
+    font-family: var(--mono);
+  }
+  .trust-item { display: flex; align-items: center; gap: 4px; }
+
+  /* ── Fade in ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .card { animation: fadeUp .5s ease both; }
+</style>
+</head>
+<body>
+
+<div class="login-wrap">
+  <a href="/" class="back-link">← Back to NetScan Pro</a>
+
+  <div class="card">
+    <div class="card-logo">
+      <div class="logo-icon">⬡</div>
+      <span class="logo-name">NetScan Pro</span>
+    </div>
+
+    <h1 class="card-title">Welcome back</h1>
+    <p class="card-sub">Sign in to your NetScan Pro account to continue.</p>
+
+    {% if error %}
+    <div class="alert-error">
+      <span class="alert-icon">⚠</span>
+      <span>Invalid email or password. Please check your credentials and try again.</span>
+    </div>
+    {% endif %}
+
+    <form action="/login" method="POST" autocomplete="on">
+      <div class="form-group">
+        <label for="email">Work email</label>
+        <input
+          type="email"
+          id="email"
+          name="email"
+          placeholder="you@company.com"
+          autocomplete="email"
+          required
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <div class="input-wrap">
+          <input
+            type="password"
+            id="password"
+            name="password"
+            placeholder="••••••••••••"
+            autocomplete="current-password"
+            required
+          >
+          <button type="button" class="pw-toggle" onclick="togglePw()" id="pw-btn" title="Show password">👁</button>
+        </div>
+      </div>
+
+      <div class="form-footer">
+        <label class="remember">
+          <input type="checkbox" name="remember"> Keep me signed in
+        </label>
+        <a href="#" class="forgot">Forgot password?</a>
+      </div>
+
+      <button type="submit" class="btn-submit">Sign in</button>
+    </form>
+
+    <div class="divider">or continue with</div>
+
+    <div class="sso-grid">
+      <a href="#" class="btn-sso">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+          <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+          <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+          <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
+          <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+        </svg>
+        Google
+      </a>
+      <a href="#" class="btn-sso">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/>
+        </svg>
+        GitHub
+      </a>
+    </div>
+
+    <div class="signup-nudge">
+      Don't have an account? <a href="#">Start free trial</a>
+    </div>
+  </div>
+
+  <div class="trust-strip">
+    <span class="trust-item">🔒 TLS 1.3</span>
+    <span>·</span>
+    <span class="trust-item">✔ SOC 2 Type II</span>
+    <span>·</span>
+    <span class="trust-item">✔ ISO 27001</span>
+  </div>
+</div>
+
+<script src="/static/js/beacon.js"></script>
+<script>
+  function togglePw() {
+    const input = document.getElementById('password');
+    const btn = document.getElementById('pw-btn');
+    if (input.type === 'password') {
+      input.type = 'text';
+      btn.textContent = '🙈';
+    } else {
+      input.type = 'password';
+      btn.textContent = '👁';
+    }
+  }
+</script>
+</body>
+</html>

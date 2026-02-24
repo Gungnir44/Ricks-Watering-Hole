@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WH Admin — Captured Visitors</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:      #07090f;
+    --surface: #0e1117;
+    --card:    #131720;
+    --border:  #1c2438;
+    --accent:  #f43f5e;
+    --green:   #22c55e;
+    --blue:    #3b82f6;
+    --yellow:  #eab308;
+    --purple:  #a855f7;
+    --text:    #e2e8f0;
+    --muted:   #475569;
+    --mono:    'JetBrains Mono', monospace;
+    --sans:    'Outfit', sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--mono);
+    background: var(--bg);
+    color: var(--text);
+    font-size: .8rem;
+    min-height: 100vh;
+  }
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg, transparent, transparent 2px,
+      rgba(0,0,0,.08) 2px, rgba(0,0,0,.08) 4px
+    );
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  /* ── Header ── */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 28px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-left { display: flex; align-items: center; gap: 16px; }
+  .logo { font-family: var(--sans); font-weight: 700; font-size: 1rem; color: var(--accent); letter-spacing: -.02em; }
+  .breadcrumb { color: var(--muted); font-size: .72rem; }
+  .breadcrumb span { color: var(--text); }
+  .live-badge {
+    display: flex; align-items: center; gap: 6px;
+    font-size: .68rem; color: var(--green);
+    background: rgba(34,197,94,.08); border: 1px solid rgba(34,197,94,.2);
+    border-radius: 4px; padding: 4px 10px;
+    text-transform: uppercase; letter-spacing: .08em;
+  }
+  .live-dot { width: 6px; height: 6px; background: var(--green); border-radius: 50%; animation: blink 1.2s infinite; }
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: .2; } }
+  .header-right { display: flex; align-items: center; gap: 12px; }
+  .btn-danger {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 14px; background: rgba(244,63,94,.1); border: 1px solid rgba(244,63,94,.3);
+    color: var(--accent); border-radius: 6px; font-family: var(--mono); font-size: .72rem;
+    cursor: pointer; transition: all .2s; text-decoration: none;
+  }
+  .btn-danger:hover { background: rgba(244,63,94,.2); }
+  .btn-refresh {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 14px; background: rgba(59,130,246,.1); border: 1px solid rgba(59,130,246,.25);
+    color: var(--blue); border-radius: 6px; font-family: var(--mono); font-size: .72rem;
+    cursor: pointer; transition: all .2s; text-decoration: none;
+  }
+  .btn-refresh:hover { background: rgba(59,130,246,.2); }
+
+  /* ── Stats bar ── */
+  .stats-bar {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    border-bottom: 1px solid var(--border);
+  }
+  .stat-block {
+    padding: 20px 24px;
+    border-right: 1px solid var(--border);
+  }
+  .stat-block:last-child { border-right: none; }
+  .stat-label { font-size: .63rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin-bottom: 8px; }
+  .stat-value { font-family: var(--sans); font-size: 1.9rem; font-weight: 700; line-height: 1; margin-bottom: 4px; }
+  .stat-sub { font-size: .63rem; color: var(--muted); }
+  .stat-accent-blue .stat-value   { color: var(--blue); }
+  .stat-accent-red .stat-value    { color: var(--accent); }
+  .stat-accent-green .stat-value  { color: var(--green); }
+  .stat-accent-yellow .stat-value { color: var(--yellow); }
+  .stat-accent-purple .stat-value { color: var(--purple); }
+
+  /* ── Section tabs ── */
+  .section-nav {
+    display: flex;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .section-tab {
+    padding: 12px 24px;
+    font-size: .72rem;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--muted);
+    cursor: pointer;
+    border: none;
+    background: none;
+    font-family: var(--mono);
+    border-bottom: 2px solid transparent;
+    transition: all .15s;
+  }
+  .section-tab:hover { color: var(--text); }
+  .section-tab.active { color: var(--text); border-bottom-color: var(--accent); }
+  .section-tab .tab-count {
+    display: inline-block;
+    margin-left: 7px;
+    padding: 1px 6px;
+    border-radius: 3px;
+    font-size: .62rem;
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    vertical-align: middle;
+  }
+  .section-tab.active .tab-count { color: var(--accent); border-color: rgba(244,63,94,.3); background: rgba(244,63,94,.06); }
+
+  /* ── Toolbar ── */
+  .toolbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 28px; border-bottom: 1px solid var(--border);
+    gap: 16px; flex-wrap: wrap;
+  }
+  .filter-tabs { display: flex; gap: 4px; }
+  .tab {
+    padding: 4px 11px; border-radius: 5px; font-size: .68rem;
+    cursor: pointer; border: 1px solid transparent; color: var(--muted);
+    transition: all .15s; background: none; font-family: var(--mono);
+    text-transform: uppercase; letter-spacing: .06em;
+  }
+  .tab.active, .tab:hover { background: var(--card); border-color: var(--border); color: var(--text); }
+  .tab.active { color: var(--accent); border-color: rgba(244,63,94,.3); background: rgba(244,63,94,.06); }
+  .toolbar-right { display: flex; align-items: center; gap: 8px; font-size: .7rem; color: var(--muted); }
+  .count-chip { background: var(--card); border: 1px solid var(--border); border-radius: 4px; padding: 3px 8px; font-size: .68rem; color: var(--text); }
+
+  /* ── Table ── */
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .table-wrap {
+    overflow-x: auto;
+    max-height: calc(100vh - 300px);
+    overflow-y: auto;
+  }
+  table { width: 100%; border-collapse: collapse; }
+  thead { position: sticky; top: 0; background: var(--surface); z-index: 10; }
+  th {
+    padding: 10px 16px; text-align: left; font-size: .63rem;
+    text-transform: uppercase; letter-spacing: .1em; color: var(--muted);
+    border-bottom: 1px solid var(--border); white-space: nowrap; font-weight: 500;
+  }
+  tr { border-bottom: 1px solid rgba(28,36,56,.7); }
+  tr:hover td { background: rgba(30,36,58,.4); }
+  td { padding: 10px 16px; font-size: .72rem; vertical-align: top; color: #94a3b8; max-width: 240px; }
+  td.id-col { color: var(--muted); font-size: .65rem; width: 40px; }
+  td.ts-col { color: var(--muted); white-space: nowrap; font-size: .68rem; }
+  td.ip-col { color: var(--green); font-weight: 500; }
+
+  .event-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 8px; border-radius: 4px; font-size: .65rem;
+    text-transform: uppercase; letter-spacing: .06em; white-space: nowrap;
+  }
+  .ev-page_load  { background: rgba(59,130,246,.1);  color: var(--blue);   border: 1px solid rgba(59,130,246,.2); }
+  .ev-download   { background: rgba(244,63,94,.1);   color: var(--accent); border: 1px solid rgba(244,63,94,.2); }
+  .ev-credential { background: rgba(168,85,247,.1);  color: var(--purple); border: 1px solid rgba(168,85,247,.2); }
+
+  .ua-cell { font-size: .67rem; color: #475569; max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .fp-toggle { cursor: pointer; color: var(--blue); font-size: .67rem; user-select: none; white-space: nowrap; }
+  .fp-toggle:hover { color: #60a5fa; }
+  .fp-detail {
+    display: none; margin-top: 6px; background: var(--surface);
+    border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px;
+    font-size: .67rem; color: var(--muted); line-height: 2;
+  }
+  .fp-detail.open { display: block; }
+  .fp-row { display: flex; gap: 8px; }
+  .fp-key { color: #334155; min-width: 90px; }
+  .fp-val { color: #94a3b8; }
+
+  /* ── Credential-specific ── */
+  td.cred-email { color: #e2e8f0; font-weight: 500; }
+
+  td.cred-pw {
+    font-family: var(--mono);
+    color: var(--accent);
+    font-size: .72rem;
+  }
+
+  .attempt-badge {
+    display: inline-block;
+    padding: 1px 7px;
+    border-radius: 4px;
+    font-size: .63rem;
+    font-weight: 600;
+  }
+  .attempt-1 { background: rgba(34,197,94,.1); color: var(--green); border: 1px solid rgba(34,197,94,.2); }
+  .attempt-2 { background: rgba(234,179,8,.1); color: var(--yellow); border: 1px solid rgba(234,179,8,.2); }
+  .attempt-n { background: rgba(244,63,94,.1); color: var(--accent); border: 1px solid rgba(244,63,94,.2); }
+
+  /* ── Empty state ── */
+  .empty-state { padding: 80px 28px; text-align: center; color: var(--muted); }
+  .empty-state .empty-icon { font-size: 3rem; margin-bottom: 16px; opacity: .3; }
+  .empty-state p { font-size: .8rem; line-height: 1.8; }
+
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: #2e3f6a; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <span class="logo">⬡ WH-ADMIN</span>
+    <span class="breadcrumb">/ NetScan Pro / <span>capture_log</span></span>
+  </div>
+  <div class="header-right">
+    <div class="live-badge"><div class="live-dot"></div>Live capture</div>
+    <a href="javascript:location.reload()" class="btn-refresh">↺ Refresh</a>
+    <form action="/admin/clear" method="POST" style="display:inline" onsubmit="return confirm('Clear ALL records including credentials?')">
+      <button type="submit" class="btn-danger">✕ Clear logs</button>
+    </form>
+  </div>
+</header>
+
+<!-- Stats -->
+<div class="stats-bar">
+  <div class="stat-block stat-accent-blue">
+    <div class="stat-label">Page Loads</div>
+    <div class="stat-value">{{ stats.total_visits }}</div>
+    <div class="stat-sub">beacon fires</div>
+  </div>
+  <div class="stat-block stat-accent-red">
+    <div class="stat-label">Downloads</div>
+    <div class="stat-value">{{ stats.total_downloads }}</div>
+    <div class="stat-sub">payload served</div>
+  </div>
+  <div class="stat-block stat-accent-purple">
+    <div class="stat-label">Credentials</div>
+    <div class="stat-value">{{ stats.total_credentials }}</div>
+    <div class="stat-sub">plaintext captured</div>
+  </div>
+  <div class="stat-block stat-accent-green">
+    <div class="stat-label">Unique IPs</div>
+    <div class="stat-value">{{ stats.unique_ips }}</div>
+    <div class="stat-sub">distinct hosts</div>
+  </div>
+  <div class="stat-block stat-accent-yellow">
+    <div class="stat-label">Total Events</div>
+    <div class="stat-value">{{ visits | length }}</div>
+    <div class="stat-sub">all event types</div>
+  </div>
+</div>
+
+<!-- Section nav -->
+<div class="section-nav">
+  <button class="section-tab active" onclick="showPanel('visits', this)">
+    Traffic Log <span class="tab-count">{{ visits | length }}</span>
+  </button>
+  <button class="section-tab" onclick="showPanel('creds', this)">
+    ⚠ Credentials <span class="tab-count">{{ credentials | length }}</span>
+  </button>
+</div>
+
+<!-- ══ PANEL: Traffic ══ -->
+<div class="panel active" id="panel-visits">
+  <div class="toolbar">
+    <div class="filter-tabs">
+      <button class="tab active" onclick="filterTable('all', this)">All</button>
+      <button class="tab" onclick="filterTable('page_load', this)">Page Loads</button>
+      <button class="tab" onclick="filterTable('download', this)">Downloads</button>
+      <button class="tab" onclick="filterTable('credential', this)">Login Events</button>
+    </div>
+    <div class="toolbar-right">
+      Showing <span class="count-chip" id="row-count">{{ visits | length }}</span> records (newest first)
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    {% if visits %}
+    <table id="visits-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Timestamp (UTC)</th>
+          <th>Event</th>
+          <th>IP Address</th>
+          <th>Referrer</th>
+          <th>User Agent</th>
+          <th>Fingerprint</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for v in visits %}
+        <tr data-event="{{ v.event_type }}">
+          <td class="id-col">{{ v.id }}</td>
+          <td class="ts-col">{{ v.timestamp | replace('T', ' ') | truncate(19, False, '') }}</td>
+          <td>
+            <span class="event-badge ev-{{ v.event_type }}">
+              {% if v.event_type == 'download' %}⬇ download
+              {% elif v.event_type == 'credential' %}🔑 login_attempt
+              {% else %}👁 page_load{% endif %}
+            </span>
+          </td>
+          <td class="ip-col">{{ v.ip or '—' }}</td>
+          <td>{{ v.referrer[:40] if v.referrer else '—' }}</td>
+          <td class="ua-cell" title="{{ v.user_agent }}">{{ v.user_agent or '—' }}</td>
+          <td>
+            {% if v.fingerprint and v.fingerprint != {} %}
+              <span class="fp-toggle" onclick="toggleFP(this)">▶ expand</span>
+              <div class="fp-detail">
+                {% for key, val in v.fingerprint.items() if val is not none %}
+                  <div class="fp-row">
+                    <span class="fp-key">{{ key }}</span>
+                    <span class="fp-val">
+                      {% if val is mapping %}
+                        {% for k2, v2 in val.items() %}{{ k2 }}:{{ v2 }} {% endfor %}
+                      {% elif val is iterable and val is not string %}
+                        {{ val | join(', ') if val else '—' }}
+                      {% else %}
+                        {{ val }}
+                      {% endif %}
+                    </span>
+                  </div>
+                {% endfor %}
+              </div>
+            {% else %}
+              <span style="color:#1e2740">—</span>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">📡</div>
+      <p>No visitors captured yet.<br>Visit <a href="/" style="color:var(--blue)">the landing page</a> to trigger a beacon event.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- ══ PANEL: Credentials ══ -->
+<div class="panel" id="panel-creds">
+  <div class="toolbar">
+    <div style="font-size:.7rem; color: var(--purple); display:flex; align-items:center; gap:8px;">
+      <span style="background:rgba(168,85,247,.1); border:1px solid rgba(168,85,247,.25); border-radius:4px; padding:3px 10px;">
+        ⚠ CAPTURED PLAINTEXT CREDENTIALS — educational demo only
+      </span>
+    </div>
+    <div class="toolbar-right">
+      <span class="count-chip">{{ credentials | length }} entries</span>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    {% if credentials %}
+    <table id="creds-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Timestamp (UTC)</th>
+          <th>IP Address</th>
+          <th>Email / Username</th>
+          <th>Password</th>
+          <th>Attempt #</th>
+          <th>User Agent</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for c in credentials %}
+        <tr>
+          <td class="id-col">{{ c.id }}</td>
+          <td class="ts-col">{{ c.timestamp | replace('T', ' ') | truncate(19, False, '') }}</td>
+          <td class="ip-col">{{ c.ip or '—' }}</td>
+          <td class="cred-email">{{ c.email or '—' }}</td>
+          <td class="cred-pw">{{ c.password or '—' }}</td>
+          <td>
+            {% if c.attempt == 1 %}
+              <span class="attempt-badge attempt-1">#1 — first try</span>
+            {% elif c.attempt == 2 %}
+              <span class="attempt-badge attempt-2">#2 — re-entered</span>
+            {% else %}
+              <span class="attempt-badge attempt-n">#{{ c.attempt }}</span>
+            {% endif %}
+          </td>
+          <td class="ua-cell" title="{{ c.user_agent }}">{{ c.user_agent or '—' }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">🔑</div>
+      <p>No credentials captured yet.<br>
+        Visit <a href="/login" style="color:var(--purple)">/login</a> and submit the form to test capture.<br>
+        <span style="color:#334155; font-size:.72rem;">The form always returns "invalid password" — victims re-enter, giving a second capture.</span>
+      </p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<script>
+  function showPanel(name, btn) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.section-tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('panel-' + name).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  function toggleFP(el) {
+    const detail = el.nextElementSibling;
+    const open = detail.classList.toggle('open');
+    el.textContent = open ? '▼ collapse' : '▶ expand';
+  }
+
+  function filterTable(type, btn) {
+    document.querySelectorAll('#panel-visits .tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    const rows = document.querySelectorAll('#visits-table tbody tr');
+    let count = 0;
+    rows.forEach(row => {
+      const match = type === 'all' || row.dataset.event === type;
+      row.style.display = match ? '' : 'none';
+      if (match) count++;
+    });
+    document.getElementById('row-count').textContent = count;
+  }
+
+  // Auto-refresh every 15s
+  setTimeout(() => location.reload(), 15000);
+</script>
+</body>
+</html>
