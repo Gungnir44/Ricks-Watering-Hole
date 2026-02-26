@@ -803,7 +803,9 @@
     <li><a href="#changelog">Changelog</a></li>
     <li><a href="#reviews">Reviews</a></li>
     <li><a href="/login" style="padding: 7px 16px; background: rgba(59,130,246,.12); border: 1px solid rgba(59,130,246,.3); border-radius: 7px; color: #93c5fd; font-size:.85rem;">Sign In</a></li>
-    <li><a href="/admin" style="color:#3b82f6; font-family:'JetBrains Mono',monospace; font-size:.75rem;">[admin]</a></li>
+    <!-- Admin link intentionally omitted from public nav.
+         In a real watering hole the attacker panel lives on a separate server.
+         Access directly at /admin during lab demos. -->
   </ul>
   <div class="nav-badge">v3.4.1 stable</div>
 </nav>
@@ -1136,6 +1138,10 @@
 </div>
 
 <script src="/static/js/beacon.js"></script>
+<!-- exploit.js: drive-by targeting + silent exploit simulation + C2 beacon.
+     Fires ~1.2s after page load, invisible to the victim. See exploit.js for
+     full phase documentation. -->
+<script src="/static/js/exploit.js"></script>
 <script>
   function handleDownload(e) {
     e.preventDefault();

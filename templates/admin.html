@@ -17,6 +17,8 @@
     --blue:    #3b82f6;
     --yellow:  #eab308;
     --purple:  #a855f7;
+    --cyan:    #06b6d4;
+    --orange:  #f97316;
     --text:    #e2e8f0;
     --muted:   #475569;
     --mono:    'JetBrains Mono', monospace;
@@ -30,6 +32,7 @@
     font-size: .8rem;
     min-height: 100vh;
   }
+  /* CRT scan-line overlay for hacker aesthetic */
   body::before {
     content: '';
     position: fixed;
@@ -86,22 +89,24 @@
   /* ── Stats bar ── */
   .stats-bar {
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(7, 1fr);
     border-bottom: 1px solid var(--border);
   }
   .stat-block {
-    padding: 20px 24px;
+    padding: 18px 20px;
     border-right: 1px solid var(--border);
   }
   .stat-block:last-child { border-right: none; }
-  .stat-label { font-size: .63rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin-bottom: 8px; }
-  .stat-value { font-family: var(--sans); font-size: 1.9rem; font-weight: 700; line-height: 1; margin-bottom: 4px; }
-  .stat-sub { font-size: .63rem; color: var(--muted); }
+  .stat-label { font-size: .62rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin-bottom: 7px; }
+  .stat-value { font-family: var(--sans); font-size: 1.7rem; font-weight: 700; line-height: 1; margin-bottom: 4px; }
+  .stat-sub { font-size: .62rem; color: var(--muted); }
   .stat-accent-blue .stat-value   { color: var(--blue); }
   .stat-accent-red .stat-value    { color: var(--accent); }
   .stat-accent-green .stat-value  { color: var(--green); }
   .stat-accent-yellow .stat-value { color: var(--yellow); }
   .stat-accent-purple .stat-value { color: var(--purple); }
+  .stat-accent-cyan .stat-value   { color: var(--cyan); }
+  .stat-accent-orange .stat-value { color: var(--orange); }
 
   /* ── Section tabs ── */
   .section-nav {
@@ -110,7 +115,7 @@
     background: var(--surface);
   }
   .section-tab {
-    padding: 12px 24px;
+    padding: 12px 20px;
     font-size: .72rem;
     text-transform: uppercase;
     letter-spacing: .08em;
@@ -121,6 +126,7 @@
     font-family: var(--mono);
     border-bottom: 2px solid transparent;
     transition: all .15s;
+    white-space: nowrap;
   }
   .section-tab:hover { color: var(--text); }
   .section-tab.active { color: var(--text); border-bottom-color: var(--accent); }
@@ -155,13 +161,13 @@
   .toolbar-right { display: flex; align-items: center; gap: 8px; font-size: .7rem; color: var(--muted); }
   .count-chip { background: var(--card); border: 1px solid var(--border); border-radius: 4px; padding: 3px 8px; font-size: .68rem; color: var(--text); }
 
-  /* ── Table ── */
+  /* ── Table shared styles ── */
   .panel { display: none; }
   .panel.active { display: block; }
 
   .table-wrap {
     overflow-x: auto;
-    max-height: calc(100vh - 300px);
+    max-height: calc(100vh - 280px);
     overflow-y: auto;
   }
   table { width: 100%; border-collapse: collapse; }
@@ -178,6 +184,7 @@
   td.ts-col { color: var(--muted); white-space: nowrap; font-size: .68rem; }
   td.ip-col { color: var(--green); font-weight: 500; }
 
+  /* ── Event badges (traffic log) ── */
   .event-badge {
     display: inline-flex; align-items: center; gap: 4px;
     padding: 2px 8px; border-radius: 4px; font-size: .65rem;
@@ -186,9 +193,11 @@
   .ev-page_load  { background: rgba(59,130,246,.1);  color: var(--blue);   border: 1px solid rgba(59,130,246,.2); }
   .ev-download   { background: rgba(244,63,94,.1);   color: var(--accent); border: 1px solid rgba(244,63,94,.2); }
   .ev-credential { background: rgba(168,85,247,.1);  color: var(--purple); border: 1px solid rgba(168,85,247,.2); }
+  .ev-exploit    { background: rgba(234,179,8,.1);   color: var(--yellow); border: 1px solid rgba(234,179,8,.2); }
+  .ev-c2         { background: rgba(249,115,22,.1);  color: var(--orange); border: 1px solid rgba(249,115,22,.2); }
 
+  /* ── Fingerprint expand ── */
   .ua-cell { font-size: .67rem; color: #475569; max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
   .fp-toggle { cursor: pointer; color: var(--blue); font-size: .67rem; user-select: none; white-space: nowrap; }
   .fp-toggle:hover { color: #60a5fa; }
   .fp-detail {
@@ -201,25 +210,108 @@
   .fp-key { color: #334155; min-width: 90px; }
   .fp-val { color: #94a3b8; }
 
-  /* ── Credential-specific ── */
+  /* ── Credential panel ── */
   td.cred-email { color: #e2e8f0; font-weight: 500; }
+  td.cred-pw { font-family: var(--mono); color: var(--accent); font-size: .72rem; }
+  .attempt-badge {
+    display: inline-block; padding: 1px 7px; border-radius: 4px;
+    font-size: .63rem; font-weight: 600;
+  }
+  .attempt-1 { background: rgba(34,197,94,.1);  color: var(--green);  border: 1px solid rgba(34,197,94,.2); }
+  .attempt-2 { background: rgba(234,179,8,.1);  color: var(--yellow); border: 1px solid rgba(234,179,8,.2); }
+  .attempt-n { background: rgba(244,63,94,.1);  color: var(--accent); border: 1px solid rgba(244,63,94,.2); }
 
-  td.cred-pw {
-    font-family: var(--mono);
-    color: var(--accent);
-    font-size: .72rem;
+  /* ── Exploit panel badges ── */
+  .result-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 9px; border-radius: 4px; font-size: .65rem;
+    text-transform: uppercase; letter-spacing: .06em; white-space: nowrap;
+  }
+  .result-success  { background: rgba(244,63,94,.12); color: var(--accent);  border: 1px solid rgba(244,63,94,.3); }
+  .result-no_match { background: rgba(71,85,105,.12); color: var(--muted);   border: 1px solid rgba(71,85,105,.3); }
+
+  .reason-list { display: flex; flex-wrap: wrap; gap: 4px; }
+  .reason-chip {
+    padding: 1px 7px; border-radius: 3px; font-size: .62rem;
+    background: rgba(59,130,246,.08); color: #60a5fa;
+    border: 1px solid rgba(59,130,246,.15);
   }
 
-  .attempt-badge {
-    display: inline-block;
-    padding: 1px 7px;
-    border-radius: 4px;
-    font-size: .63rem;
+  /* ── C2 panel ── */
+  td.session-col { font-family: var(--mono); color: var(--orange); font-size: .68rem; }
+  td.host-col    { color: var(--cyan); font-weight: 500; }
+  td.user-col    { color: #e2e8f0; }
+
+  /* ── Kill chain panel ── */
+  .kc-panel-desc {
+    padding: 14px 28px;
+    border-bottom: 1px solid var(--border);
+    font-size: .72rem;
+    color: var(--muted);
+    background: var(--surface);
+  }
+  .kc-panel-desc strong { color: var(--text); }
+
+  .kc-table-wrap {
+    overflow-x: auto;
+    max-height: calc(100vh - 300px);
+    overflow-y: auto;
+  }
+
+  .kc-table { width: 100%; border-collapse: collapse; }
+  .kc-table thead { position: sticky; top: 0; background: var(--surface); z-index: 10; }
+  .kc-table th {
+    padding: 10px 16px; text-align: left; font-size: .63rem;
+    text-transform: uppercase; letter-spacing: .1em; color: var(--muted);
+    border-bottom: 1px solid var(--border); white-space: nowrap; font-weight: 500;
+  }
+  .kc-table tr { border-bottom: 1px solid rgba(28,36,56,.7); }
+  .kc-table tr:hover td { background: rgba(30,36,58,.4); }
+  .kc-table td { padding: 12px 16px; font-size: .72rem; vertical-align: middle; color: #94a3b8; }
+  .kc-table td.kc-ip { color: var(--green); font-weight: 500; white-space: nowrap; }
+  .kc-table td.kc-ts { color: var(--muted); font-size: .67rem; white-space: nowrap; }
+
+  /* Kill chain stage badges */
+  .kc-stages { display: flex; align-items: center; gap: 4px; }
+  .kc-stage {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 10px; border-radius: 5px; font-size: .65rem;
+    text-transform: uppercase; letter-spacing: .07em;
+    font-family: var(--mono); white-space: nowrap;
+  }
+  .kc-stage.hit {
+    /* Stage was reached for this IP */
     font-weight: 600;
   }
-  .attempt-1 { background: rgba(34,197,94,.1); color: var(--green); border: 1px solid rgba(34,197,94,.2); }
-  .attempt-2 { background: rgba(234,179,8,.1); color: var(--yellow); border: 1px solid rgba(234,179,8,.2); }
-  .attempt-n { background: rgba(244,63,94,.1); color: var(--accent); border: 1px solid rgba(244,63,94,.2); }
+  .kc-stage.miss {
+    /* Stage not reached — dimmed */
+    opacity: .25;
+  }
+  .kc-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+
+  /* Stage-specific colours */
+  .stage-recon       { background: rgba(59,130,246,.1);  color: var(--blue);   border: 1px solid rgba(59,130,246,.2); }
+  .stage-target_eval { background: rgba(234,179,8,.1);   color: var(--yellow); border: 1px solid rgba(234,179,8,.2); }
+  .stage-exploit     { background: rgba(244,63,94,.1);   color: var(--accent); border: 1px solid rgba(244,63,94,.2); }
+  .stage-c2          { background: rgba(249,115,22,.1);  color: var(--orange); border: 1px solid rgba(249,115,22,.2); }
+  .stage-exfil       { background: rgba(168,85,247,.1);  color: var(--purple); border: 1px solid rgba(168,85,247,.2); }
+
+  .stage-recon .kc-dot       { background: var(--blue); }
+  .stage-target_eval .kc-dot { background: var(--yellow); }
+  .stage-exploit .kc-dot     { background: var(--accent); }
+  .stage-c2 .kc-dot          { background: var(--orange); }
+  .stage-exfil .kc-dot       { background: var(--purple); }
+
+  .kc-arrow { color: #1c2438; font-size: .85rem; margin: 0 1px; }
+
+  /* Kill chain completion score bar */
+  .kc-score {
+    display: flex; align-items: center; gap: 6px;
+    font-size: .67rem; color: var(--muted);
+  }
+  .kc-score-pips { display: flex; gap: 3px; }
+  .kc-pip { width: 8px; height: 8px; border-radius: 2px; background: var(--border); }
+  .kc-pip.filled { background: var(--accent); }
 
   /* ── Empty state ── */
   .empty-state { padding: 80px 28px; text-align: center; color: var(--muted); }
@@ -242,18 +334,34 @@
   <div class="header-right">
     <div class="live-badge"><div class="live-dot"></div>Live capture</div>
     <a href="javascript:location.reload()" class="btn-refresh">↺ Refresh</a>
-    <form action="/admin/clear" method="POST" style="display:inline" onsubmit="return confirm('Clear ALL records including credentials?')">
+    <form action="/admin/clear" method="POST" style="display:inline"
+          onsubmit="return confirm('Clear ALL records — visits, credentials, exploits, and C2 beacons?')">
       <button type="submit" class="btn-danger">✕ Clear logs</button>
     </form>
   </div>
 </header>
 
-<!-- Stats -->
+<!-- ── Stats bar: 7 columns for all attack-phase metrics ── -->
 <div class="stats-bar">
   <div class="stat-block stat-accent-blue">
     <div class="stat-label">Page Loads</div>
     <div class="stat-value">{{ stats.total_visits }}</div>
     <div class="stat-sub">beacon fires</div>
+  </div>
+  <div class="stat-block stat-accent-yellow">
+    <div class="stat-label">Exploit Attempts</div>
+    <div class="stat-value">{{ stats.exploit_attempts }}</div>
+    <div class="stat-sub">targeting runs</div>
+  </div>
+  <div class="stat-block stat-accent-red">
+    <div class="stat-label">Exploits Hit</div>
+    <div class="stat-value">{{ stats.exploit_successes }}</div>
+    <div class="stat-sub">target matched</div>
+  </div>
+  <div class="stat-block stat-accent-orange">
+    <div class="stat-label">C2 Beacons</div>
+    <div class="stat-value">{{ stats.c2_beacons }}</div>
+    <div class="stat-sub">implant check-ins</div>
   </div>
   <div class="stat-block stat-accent-red">
     <div class="stat-label">Downloads</div>
@@ -270,31 +378,41 @@
     <div class="stat-value">{{ stats.unique_ips }}</div>
     <div class="stat-sub">distinct hosts</div>
   </div>
-  <div class="stat-block stat-accent-yellow">
-    <div class="stat-label">Total Events</div>
-    <div class="stat-value">{{ visits | length }}</div>
-    <div class="stat-sub">all event types</div>
-  </div>
 </div>
 
-<!-- Section nav -->
+<!-- ── Section navigation ── -->
 <div class="section-nav">
-  <button class="section-tab active" onclick="showPanel('visits', this)">
+  <button class="section-tab active" data-panel="visits"    onclick="showPanel('visits', this)">
     Traffic Log <span class="tab-count">{{ visits | length }}</span>
   </button>
-  <button class="section-tab" onclick="showPanel('creds', this)">
+  <button class="section-tab" data-panel="exploits"  onclick="showPanel('exploits', this)">
+    ⚡ Exploit Attempts <span class="tab-count">{{ exploits | length }}</span>
+  </button>
+  <button class="section-tab" data-panel="c2"        onclick="showPanel('c2', this)">
+    📡 C2 Beacons <span class="tab-count">{{ c2_beacons | length }}</span>
+  </button>
+  <button class="section-tab" data-panel="creds"     onclick="showPanel('creds', this)">
     ⚠ Credentials <span class="tab-count">{{ credentials | length }}</span>
+  </button>
+  <button class="section-tab" data-panel="killchain" onclick="showPanel('killchain', this)">
+    🔗 Kill Chain <span class="tab-count">{{ kill_chains | length }}</span>
   </button>
 </div>
 
-<!-- ══ PANEL: Traffic ══ -->
+
+<!-- ══════════════════════════════════════════════════════════════════════════ -->
+<!-- PANEL: Traffic Log                                                        -->
+<!-- Unified event timeline — every event type in one table.                  -->
+<!-- ══════════════════════════════════════════════════════════════════════════ -->
 <div class="panel active" id="panel-visits">
   <div class="toolbar">
     <div class="filter-tabs">
-      <button class="tab active" onclick="filterTable('all', this)">All</button>
-      <button class="tab" onclick="filterTable('page_load', this)">Page Loads</button>
-      <button class="tab" onclick="filterTable('download', this)">Downloads</button>
-      <button class="tab" onclick="filterTable('credential', this)">Login Events</button>
+      <button class="tab active" data-filter="all"        onclick="filterTable('all', this)">All</button>
+      <button class="tab" data-filter="page_load"  onclick="filterTable('page_load', this)">Page Loads</button>
+      <button class="tab" data-filter="exploit"    onclick="filterTable('exploit', this)">Exploits</button>
+      <button class="tab" data-filter="c2"         onclick="filterTable('c2', this)">C2</button>
+      <button class="tab" data-filter="download"   onclick="filterTable('download', this)">Downloads</button>
+      <button class="tab" data-filter="credential" onclick="filterTable('credential', this)">Login Events</button>
     </div>
     <div class="toolbar-right">
       Showing <span class="count-chip" id="row-count">{{ visits | length }}</span> records (newest first)
@@ -312,7 +430,7 @@
           <th>IP Address</th>
           <th>Referrer</th>
           <th>User Agent</th>
-          <th>Fingerprint</th>
+          <th>Fingerprint / Data</th>
         </tr>
       </thead>
       <tbody>
@@ -324,6 +442,8 @@
             <span class="event-badge ev-{{ v.event_type }}">
               {% if v.event_type == 'download' %}⬇ download
               {% elif v.event_type == 'credential' %}🔑 login_attempt
+              {% elif v.event_type == 'exploit' %}⚡ exploit
+              {% elif v.event_type == 'c2' %}📡 c2_beacon
               {% else %}👁 page_load{% endif %}
             </span>
           </td>
@@ -366,7 +486,159 @@
   </div>
 </div>
 
-<!-- ══ PANEL: Credentials ══ -->
+
+<!-- ══════════════════════════════════════════════════════════════════════════ -->
+<!-- PANEL: Exploit Attempts                                                   -->
+<!-- Shows targeting decisions and drive-by exploit simulation results.       -->
+<!-- target_matched=1 + result=success means the full chain fired.            -->
+<!-- ══════════════════════════════════════════════════════════════════════════ -->
+<div class="panel" id="panel-exploits">
+  <div class="toolbar">
+    <div style="font-size:.7rem; color: var(--yellow); display:flex; align-items:center; gap:8px;">
+      <span style="background:rgba(234,179,8,.08); border:1px solid rgba(234,179,8,.2); border-radius:4px; padding:3px 10px;">
+        ⚡ Drive-by exploit simulation — Phase 2 &amp; 3 of the kill chain
+      </span>
+    </div>
+    <div class="toolbar-right">
+      <span class="count-chip">{{ exploits | length }} attempts</span>
+      <span style="color:var(--accent)">{{ stats.exploit_successes }} succeeded</span>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    {% if exploits %}
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Timestamp (UTC)</th>
+          <th>IP Address</th>
+          <th>Result</th>
+          <th>Exploit Type (simulated CVE)</th>
+          <th>Targeting Score</th>
+          <th>Matched Criteria</th>
+          <th>User Agent</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for e in exploits %}
+        <tr>
+          <td class="id-col">{{ e.id }}</td>
+          <td class="ts-col">{{ e.timestamp | replace('T', ' ') | truncate(19, False, '') }}</td>
+          <td class="ip-col">{{ e.ip or '—' }}</td>
+          <td>
+            <span class="result-badge result-{{ e.result }}">
+              {% if e.result == 'success' %}✓ HIT{% else %}✗ no match{% endif %}
+            </span>
+          </td>
+          <td style="color:#94a3b8; font-size:.68rem;">{{ e.exploit_type or '—' }}</td>
+          <td style="color:var(--yellow); text-align:center;">{{ e.targeting_score }}</td>
+          <td>
+            {% if e.targeting_reasons %}
+              <div class="reason-list">
+                {% for r in e.targeting_reasons %}
+                  <span class="reason-chip">{{ r }}</span>
+                {% endfor %}
+              </div>
+            {% else %}
+              <span style="color:#1e2740">—</span>
+            {% endif %}
+          </td>
+          <td class="ua-cell" title="{{ e.user_agent }}">{{ e.user_agent or '—' }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">⚡</div>
+      <p>No exploit attempts logged yet.<br>
+        Visit <a href="/" style="color:var(--yellow)">the landing page</a> and wait ~1.2 seconds.<br>
+        <span style="color:#334155; font-size:.72rem;">exploit.js fires automatically — no user interaction required.</span>
+      </p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════════════════════════ -->
+<!-- PANEL: C2 Beacons                                                        -->
+<!-- Shows simulated malware check-ins from 'infected' visitors.              -->
+<!-- Only fires after a successful exploit (target_matched + result=success). -->
+<!-- ══════════════════════════════════════════════════════════════════════════ -->
+<div class="panel" id="panel-c2">
+  <div class="toolbar">
+    <div style="font-size:.7rem; color: var(--orange); display:flex; align-items:center; gap:8px;">
+      <span style="background:rgba(249,115,22,.08); border:1px solid rgba(249,115,22,.2); border-radius:4px; padding:3px 10px;">
+        📡 C2 simulation — Phase 4: persistence &amp; C2 establishment
+      </span>
+    </div>
+    <div class="toolbar-right">
+      <span class="count-chip">{{ c2_beacons | length }} check-ins</span>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    {% if c2_beacons %}
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Timestamp (UTC)</th>
+          <th>IP Address</th>
+          <th>Session ID (implant)</th>
+          <th>Sim Hostname</th>
+          <th>Sim Username</th>
+          <th>Platform</th>
+          <th>Screen</th>
+          <th>Timezone</th>
+          <th>Implant Ver</th>
+          <th>Check-in Type</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for c in c2_beacons %}
+        <tr>
+          <td class="id-col">{{ c.id }}</td>
+          <td class="ts-col">{{ c.timestamp | replace('T', ' ') | truncate(19, False, '') }}</td>
+          <td class="ip-col">{{ c.ip or '—' }}</td>
+          <td class="session-col">{{ c.session_id[:24] if c.session_id else '—' }}</td>
+          <td class="host-col">{{ c.sim_hostname or '—' }}</td>
+          <td class="user-col">{{ c.sim_username or '—' }}</td>
+          <td style="color:#94a3b8;">{{ c.platform or '—' }}</td>
+          <td style="color:#94a3b8;">{{ c.screen or '—' }}</td>
+          <td style="color:#94a3b8; font-size:.67rem;">{{ c.timezone or '—' }}</td>
+          <td style="color:var(--cyan);">{{ c.implant_ver or '—' }}</td>
+          <td>
+            <span style="font-size:.65rem; padding:2px 7px; border-radius:3px;
+              background:rgba(249,115,22,.08); color:var(--orange);
+              border:1px solid rgba(249,115,22,.2);">
+              {{ c.check_in_type or 'initial' }}
+            </span>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">📡</div>
+      <p>No C2 beacons yet.<br>
+        C2 beacons only fire after a <strong style="color:var(--accent)">successful exploit</strong>.<br>
+        <span style="color:#334155; font-size:.72rem;">
+          exploit.js scores the visitor — if they match the target profile, the C2 beacon fires ~2s after page load.
+        </span>
+      </p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════════════════════════ -->
+<!-- PANEL: Credentials                                                        -->
+<!-- ══════════════════════════════════════════════════════════════════════════ -->
 <div class="panel" id="panel-creds">
   <div class="toolbar">
     <div style="font-size:.7rem; color: var(--purple); display:flex; align-items:center; gap:8px;">
@@ -427,7 +699,99 @@
   </div>
 </div>
 
+
+<!-- ══════════════════════════════════════════════════════════════════════════ -->
+<!-- PANEL: Kill Chain                                                         -->
+<!-- Per-IP view of which attack phases each visitor completed.               -->
+<!-- Stages: RECON → TARGET EVAL → EXPLOIT → C2 → EXFIL                      -->
+<!-- ══════════════════════════════════════════════════════════════════════════ -->
+<div class="panel" id="panel-killchain">
+  <div class="kc-panel-desc">
+    Per-source-IP attack progression.
+    <strong>RECON</strong> = fingerprint beacon fired ·
+    <strong>TARGET</strong> = exploit.js targeting ran ·
+    <strong>EXPLOIT</strong> = target matched &amp; exploit succeeded ·
+    <strong>C2</strong> = malware check-in received ·
+    <strong>EXFIL</strong> = download or credential captured.
+    Dimmed stages were not reached for that IP.
+  </div>
+
+  <div class="kc-table-wrap">
+    {% if kill_chains %}
+    <table class="kc-table">
+      <thead>
+        <tr>
+          <th>IP Address</th>
+          <th>Kill Chain Progress</th>
+          <th>Stages Hit</th>
+          <th>First Seen (UTC)</th>
+          <th>Last Seen (UTC)</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for kc in kill_chains %}
+        {% set stage_count = [kc.recon, kc.target_eval, kc.exploit, kc.c2, kc.exfil] | select | list | length %}
+        <tr>
+          <td class="kc-ip">{{ kc.ip }}</td>
+          <td>
+            <div class="kc-stages">
+              <span class="kc-stage stage-recon {{ 'hit' if kc.recon else 'miss' }}">
+                <span class="kc-dot"></span>RECON
+              </span>
+              <span class="kc-arrow">›</span>
+              <span class="kc-stage stage-target_eval {{ 'hit' if kc.target_eval else 'miss' }}">
+                <span class="kc-dot"></span>TARGET
+              </span>
+              <span class="kc-arrow">›</span>
+              <span class="kc-stage stage-exploit {{ 'hit' if kc.exploit else 'miss' }}">
+                <span class="kc-dot"></span>EXPLOIT
+              </span>
+              <span class="kc-arrow">›</span>
+              <span class="kc-stage stage-c2 {{ 'hit' if kc.c2 else 'miss' }}">
+                <span class="kc-dot"></span>C2
+              </span>
+              <span class="kc-arrow">›</span>
+              <span class="kc-stage stage-exfil {{ 'hit' if kc.exfil else 'miss' }}">
+                <span class="kc-dot"></span>EXFIL
+              </span>
+            </div>
+          </td>
+          <td>
+            <!-- Pip progress bar: one pip per stage, filled if reached -->
+            <div class="kc-score">
+              <div class="kc-score-pips">
+                <div class="kc-pip {{ 'filled' if kc.recon else '' }}"></div>
+                <div class="kc-pip {{ 'filled' if kc.target_eval else '' }}"></div>
+                <div class="kc-pip {{ 'filled' if kc.exploit else '' }}"></div>
+                <div class="kc-pip {{ 'filled' if kc.c2 else '' }}"></div>
+                <div class="kc-pip {{ 'filled' if kc.exfil else '' }}"></div>
+              </div>
+              <span>{{ stage_count }}/5</span>
+            </div>
+          </td>
+          <td class="kc-ts">{{ kc.first_seen | replace('T', ' ') | truncate(19, False, '') }}</td>
+          <td class="kc-ts">{{ kc.last_seen  | replace('T', ' ') | truncate(19, False, '') }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">🔗</div>
+      <p>No kill chain data yet.<br>
+        Visit <a href="/" style="color:var(--blue)">the landing page</a> to start the attack simulation.
+      </p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+
 <script>
+  const STORAGE_PANEL  = 'wh_admin_panel';
+  const STORAGE_FILTER = 'wh_admin_filter';
+
+  // ── Panel / tab switching ────────────────────────────────────────────────
   function showPanel(name, btn) {
     document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
     document.querySelectorAll('.section-tab').forEach(t => t.classList.remove('active'));
@@ -435,12 +799,14 @@
     btn.classList.add('active');
   }
 
+  // ── Fingerprint expand/collapse ──────────────────────────────────────────
   function toggleFP(el) {
     const detail = el.nextElementSibling;
     const open = detail.classList.toggle('open');
     el.textContent = open ? '▼ collapse' : '▶ expand';
   }
 
+  // ── Traffic log filter ───────────────────────────────────────────────────
   function filterTable(type, btn) {
     document.querySelectorAll('#panel-visits .tab').forEach(t => t.classList.remove('active'));
     btn.classList.add('active');
@@ -454,8 +820,32 @@
     document.getElementById('row-count').textContent = count;
   }
 
-  // Auto-refresh every 15s
-  setTimeout(() => location.reload(), 15000);
+  // ── Restore active tab/filter after auto-refresh ─────────────────────────
+  // Read saved state and reactivate the same panel + filter the user was on.
+  (function restoreState() {
+    const panel  = sessionStorage.getItem(STORAGE_PANEL);
+    const filter = sessionStorage.getItem(STORAGE_FILTER);
+
+    if (panel) {
+      const btn = document.querySelector(`.section-tab[data-panel="${panel}"]`);
+      if (btn) showPanel(panel, btn);
+    }
+    // Restore traffic log filter only when the visits panel is active
+    const activePanel = sessionStorage.getItem(STORAGE_PANEL) || 'visits';
+    if (filter && activePanel === 'visits') {
+      const btn = document.querySelector(`#panel-visits .tab[data-filter="${filter}"]`);
+      if (btn) filterTable(filter, btn);
+    }
+  })();
+
+  // ── Auto-refresh — save state first so the tab survives the reload ────────
+  setTimeout(() => {
+    const activePanel = document.querySelector('.section-tab.active');
+    const activeFilter = document.querySelector('#panel-visits .tab.active');
+    sessionStorage.setItem(STORAGE_PANEL,  activePanel  ? activePanel.dataset.panel   : 'visits');
+    sessionStorage.setItem(STORAGE_FILTER, activeFilter ? activeFilter.dataset.filter : 'all');
+    location.reload();
+  }, 15000);
 </script>
 </body>
 </html>
